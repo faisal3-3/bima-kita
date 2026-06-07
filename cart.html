@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang Belanja - Bima Local Shop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigasi -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-text">Bima</span>
+                <span class="logo-highlight">Local Shop</span>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Beranda</a></li>
+                <li><a href="cart.html" class="nav-link active">
+                    Keranjang <span id="cart-count" class="cart-badge">0</span>
+                </a></li>
+                <li><a href="payment.html" class="nav-link">Pembayaran</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Cart Section -->
+    <main class="cart-container">
+        <h2 class="section-title">Keranjang Belanja</h2>
+        <div id="cart-items">
+            <!-- Cart items will be loaded here -->
+        </div>
+        
+        <div class="cart-summary">
+            <h3>Ringkasan Belanja</h3>
+            <div class="total-price" id="cart-total">Rp 0</div>
+            <a href="payment.html" class="btn-checkout" style="text-decoration: none; display: block; text-align: center;">
+                Lanjut ke Pembayaran
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2024 Bima Local Shop. Semua produk asli dari Bima, NTB.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html> 
