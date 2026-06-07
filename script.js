@@ -2,7 +2,7 @@
 const products = [
     {
         id: 1,
-        name: "Sarung Tenun Bima",
+        name: "Baju Bodo",
         description: "Sarung tenun tradisional khas Bima dengan motif khas Mbojo. Dibuat dengan tangan oleh pengrajin lokal berpengalaman.",
         price: 350000,
         origin: "Desa Raba, Bima",
