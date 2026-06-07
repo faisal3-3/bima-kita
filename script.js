@@ -228,7 +228,7 @@ function selectPayment(method) {
     const bankInfo = document.getElementById('bank-info');
     
     if (method === 'qris' || method === 'ovo' || method === 'gopay' || method === 'dana') {
-        // Generate QR Code
+        // Generate QR Code yang lebih realistis
         qrSection.style.display = 'block';
         bankInfo.style.display = 'none';
         
@@ -240,40 +240,21 @@ function selectPayment(method) {
             'dana': 'DANA'
         };
         
+        const totalAmount = getTotalPrice();
+        
         qrCodeDiv.innerHTML = `
-            <p style="margin-bottom: 1rem; font-weight: bold;">Scan QR Code ${paymentNames[method]} di bawah:</p>
-            <div class="qr-code" style="background: white; padding: 20px; border: 2px solid #4A90E2;">
-                <svg width="150" height="150" viewBox="0 0 150 150">
-                    <!-- Simple QR Code pattern -->
-                    <rect width="150" height="150" fill="white"/>
-                    <!-- Position markers -->
-                    <rect x="10" y="10" width="40" height="40" fill="black"/>
-                    <rect x="15" y="15" width="30" height="30" fill="white"/>
-                    <rect x="20" y="20" width="20" height="20" fill="black"/>
-                    
-                    <rect x="100" y="10" width="40" height="40" fill="black"/>
-                    <rect x="105" y="15" width="30" height="30" fill="white"/>
-                    <rect x="110" y="20" width="20" height="20" fill="black"/>
-                    
-                    <rect x="10" y="100" width="40" height="40" fill="black"/>
-                    <rect x="15" y="105" width="30" height="30" fill="white"/>
-                    <rect x="20" y="110" width="20" height="20" fill="black"/>
-                    
-                    <!-- Data patterns -->
-                    <rect x="60" y="20" width="30" height="10" fill="black"/>
-                    <rect x="60" y="40" width="10" height="30" fill="black"/>
-                    <rect x="80" y="40" width="10" height="20" fill="black"/>
-                    <rect x="60" y="80" width="10" height="30" fill="black"/>
-                    <rect x="80" y="70" width="10" height="30" fill="black"/>
-                    <rect x="20" y="70" width="30" height="10" fill="black"/>
-                    <rect x="100" y="70" width="30" height="10" fill="black"/>
-                    <rect x="40" y="100" width="10" height="30" fill="black"/>
-                    <rect x="100" y="100" width="10" height="30" fill="black"/>
-                    <rect x="70" y="110" width="20" height="20" fill="black"/>
-                </svg>
+            <div style="background: white; padding: 20px; border-radius: 10px; display: inline-block;">
+                <p style="margin-bottom: 1rem; font-weight: bold; color: #333;">Scan QR Code ${paymentNames[method]}</p>
+                <canvas id="qrcode-canvas" width="200" height="200"></canvas>
+                <p style="color: #666; margin-top: 1rem; font-size: 0.9rem;">
+                    Total: <strong style="color: #4A90E2;">Rp ${totalAmount.toLocaleString('id-ID')}</strong>
+                </p>
             </div>
-            <p style="color: #666; margin-top: 1rem;">Total Pembayaran: <strong>Rp ${getTotalPrice().toLocaleString('id-ID')}</strong></p>
         `;
+        
+        // Generate QR code menggunakan canvas
+        generateQRCode(method, totalAmount);
+        
     } else if (method === 'bca' || method === 'mandiri' || method === 'bri') {
         qrSection.style.display = 'none';
         bankInfo.style.display = 'block';
@@ -284,15 +265,21 @@ function selectPayment(method) {
             'bri': 'BRI'
         };
         
+        const bankAccounts = {
+            'bca': '123-456-7890',
+            'mandiri': '098-765-4321',
+            'bri': '456-789-0123'
+        };
+        
         bankInfo.innerHTML = `
-            <h3>Transfer ke Rekening ${bankNames[method]}</h3>
+            <h3 style="color: #4A90E2;">Transfer ke Rekening ${bankNames[method]}</h3>
             <div class="bank-detail">
                 <span>Bank</span>
                 <span><strong>${bankNames[method]}</strong></span>
             </div>
             <div class="bank-detail">
                 <span>Nomor Rekening</span>
-                <span><strong>1234-5678-9012-3456</strong></span>
+                <span><strong>${bankAccounts[method]}</strong></span>
             </div>
             <div class="bank-detail">
                 <span>Atas Nama</span>
@@ -300,11 +287,136 @@ function selectPayment(method) {
             </div>
             <div class="bank-detail">
                 <span>Total Transfer</span>
-                <span><strong>Rp ${getTotalPrice().toLocaleString('id-ID')}</strong></span>
+                <span><strong style="color: #4A90E2;">Rp ${getTotalPrice().toLocaleString('id-ID')}</strong></span>
             </div>
-            <p style="color: #666; margin-top: 1rem;">* Silakan transfer sesuai jumlah di atas. Pesanan akan diproses setelah pembayaran terkonfirmasi.</p>
+            <p style="color: #666; margin-top: 1rem; background: #FFF3CD; padding: 10px; border-radius: 5px;">
+                ⚠️ Silakan transfer sesuai jumlah di atas. Pesanan akan diproses setelah pembayaran terkonfirmasi.
+            </p>
         `;
     }
+}
+
+// Fungsi untuk generate QR Code yang realistis
+function generateQRCode(method, amount) {
+    const canvas = document.getElementById('qrcode-canvas');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    const size = 200;
+    const moduleCount = 21; // QR Code version 1 (21x21 modules)
+    const moduleSize = size / moduleCount;
+    
+    // Clear canvas
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, size, size);
+    
+    // Generate pseudo-random pattern based on method and amount
+    const seed = method.charCodeAt(0) + amount;
+    const pattern = generateQRPattern(seed);
+    
+    // Draw QR Code
+    ctx.fillStyle = 'black';
+    
+    // Draw finder patterns (3 corners)
+    drawFinderPattern(ctx, 0, 0, moduleSize);
+    drawFinderPattern(ctx, (moduleCount - 7) * moduleSize, 0, moduleSize);
+    drawFinderPattern(ctx, 0, (moduleCount - 7) * moduleSize, moduleSize);
+    
+    // Draw timing patterns
+    for (let i = 8; i < moduleCount - 8; i++) {
+        // Horizontal timing
+        ctx.fillRect(i * moduleSize, 6 * moduleSize, moduleSize, moduleSize);
+        // Vertical timing
+        ctx.fillRect(6 * moduleSize, i * moduleSize, moduleSize, moduleSize);
+    }
+    
+    // Draw data modules
+    for (let row = 0; row < moduleCount; row++) {
+        for (let col = 0; col < moduleCount; col++) {
+            // Skip finder pattern areas
+            if (isInFinderPattern(row, col, moduleCount)) continue;
+            // Skip timing patterns
+            if (row === 6 || col === 6) continue;
+            
+            if (pattern[row][col] === 1) {
+                ctx.fillRect(col * moduleSize, row * moduleSize, moduleSize, moduleSize);
+            }
+        }
+    }
+    
+    // Add logo in center
+    drawLogo(ctx, size, moduleSize * 4);
+}
+
+function drawFinderPattern(ctx, x, y, moduleSize) {
+    // Outer square
+    ctx.fillRect(x, y, moduleSize * 7, moduleSize * 7);
+    // Inner white square
+    ctx.fillStyle = 'white';
+    ctx.fillRect(x + moduleSize, y + moduleSize, moduleSize * 5, moduleSize * 5);
+    // Inner black square
+    ctx.fillStyle = 'black';
+    ctx.fillRect(x + moduleSize * 2, y + moduleSize * 2, moduleSize * 3, moduleSize * 3);
+}
+
+function isInFinderPattern(row, col, moduleCount) {
+    // Top-left finder
+    if (row < 8 && col < 8) return true;
+    // Top-right finder
+    if (row < 8 && col >= moduleCount - 8) return true;
+    // Bottom-left finder
+    if (row >= moduleCount - 8 && col < 8) return true;
+    return false;
+}
+
+function generateQRPattern(seed) {
+    const moduleCount = 21;
+    const pattern = [];
+    
+    // Simple pseudo-random generator
+    let random = seed;
+    function nextRandom() {
+        random = (random * 1103515245 + 12345) & 0x7fffffff;
+        return random / 0x7fffffff;
+    }
+    
+    for (let i = 0; i < moduleCount; i++) {
+        pattern[i] = [];
+        for (let j = 0; j < moduleCount; j++) {
+            // Skip reserved areas
+            if (isInFinderPattern(i, j, moduleCount) || i === 6 || j === 6) {
+                pattern[i][j] = 0;
+            } else {
+                pattern[i][j] = nextRandom() > 0.5 ? 1 : 0;
+            }
+        }
+    }
+    
+    return pattern;
+}
+
+function drawLogo(ctx, size, logoSize) {
+    const centerX = size / 2;
+    const centerY = size / 2;
+    const logoRadius = logoSize / 2;
+    
+    // Draw white circle
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, logoRadius, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    // Draw border
+    ctx.strokeStyle = '#4A90E2';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    // Draw text
+    ctx.fillStyle = '#4A90E2';
+    ctx.font = 'bold 16px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('BLS', centerX, centerY);
 }
 
 function processPayment() {
@@ -331,32 +443,55 @@ function processPayment() {
         'bri': 'Transfer Bank BRI'
     };
     
-    alert(`Pembayaran sebesar Rp ${getTotalPrice().toLocaleString('id-ID')} dengan metode ${paymentNames[paymentMethod]} berhasil diproses!\n\nTerima kasih telah berbelanja di Bima Local Shop.`);
+    // Tampilkan loading
+    const loadingMsg = document.createElement('div');
+    loadingMsg.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        z-index: 9999;
+        text-align: center;
+    `;
+    loadingMsg.innerHTML = '<p style="font-size: 1.2rem;">🔄 Memproses pembayaran...</p>';
+    document.body.appendChild(loadingMsg);
     
-    // Clear cart after successful payment
-    cart = [];
-    saveCart();
-    
-    // Redirect to home
-    window.location.href = 'index.html';
+    // Simulasi proses pembayaran
+    setTimeout(() => {
+        loadingMsg.remove();
+        
+        alert(`✅ Pembayaran Berhasil!\n\nMetode: ${paymentNames[paymentMethod]}\nTotal: Rp ${getTotalPrice().toLocaleString('id-ID')}\n\nTerima kasih telah berbelanja di Bima Local Shop. Pesanan Anda akan segera diproses.`);
+        
+        // Clear cart after successful payment
+        cart = [];
+        saveCart();
+        
+        // Redirect to home
+        window.location.href = 'index.html';
+    }, 2000);
 }
 
+// Update juga fungsi showNotification untuk tampilan yang lebih baik
 function showNotification(message) {
-    // Create notification element
     const notification = document.createElement('div');
     notification.style.cssText = `
         position: fixed;
         top: 20px;
         right: 20px;
-        background: #4CAF50;
+        background: linear-gradient(135deg, #4A90E2, #357ABD);
         color: white;
         padding: 1rem 2rem;
         border-radius: 10px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
         z-index: 9999;
         animation: slideIn 0.3s ease;
+        font-weight: 500;
     `;
-    notification.textContent = message;
+    notification.innerHTML = `✅ ${message}`;
     document.body.appendChild(notification);
     
     setTimeout(() => {
